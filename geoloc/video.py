@@ -34,29 +34,50 @@ def iter_video_frames(
 
     frame_idx = 0
     need_anchor = False
+    prefetched_frame = None
     if start_sec > 0:
-        # Fast keyframe seek. After set(), get(POS_MSEC) can report the previous
-        # frame's time, so we do not trust it for frame_idx; instead we anchor on
-        # the first frame actually read. If the seek did not land near the target
-        # (unsupported seek / VFR container), rewind and scan exactly from frame 0.
+        # Fast keyframe seek. OpenCV's get(POS_MSEC) is often stale right after
+        # set(), so grab() one frame to read the true landed timestamp. Only
+        # rewind to frame 0 if the seek failed or overshot start_sec.
         cap.set(cv2.CAP_PROP_POS_MSEC, start_sec * 1000.0)
-        pos_sec = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
-        if 0 < pos_sec and abs(pos_sec - start_sec) <= max(0.5, 2.0 / fps):
-            need_anchor = True
+        if cap.grab():
+            pos_sec = _timestamp_s(cap, 0, fps)
+            if 0 < pos_sec <= start_sec + max(0.5, 2.0 / fps):
+                frame_idx = int(round(pos_sec * fps))
+                if pos_sec + 1e-6 >= start_sec:
+                    ok, prefetched_frame = cap.retrieve()
+                    if not ok:
+                        prefetched_frame = None
+            else:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
         else:
             cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
 
     next_t = float(start_sec)
     yielded = 0
     while True:
-        ok, frame = cap.read()
-        if not ok:
-            break
-        t = _timestamp_s(cap, frame_idx, fps)
-        if need_anchor:
-            # Align the absolute frame index with this frame's true timestamp.
-            frame_idx = int(round(t * fps))
-            need_anchor = False
+        if prefetched_frame is not None:
+            frame = prefetched_frame
+            prefetched_frame = None
+            t = _timestamp_s(cap, frame_idx, fps)
+            ok = True
+        else:
+            # grab() skips YUV->BGR conversion and 4K buffer allocation on skipped frames
+            ok = cap.grab()
+            if not ok:
+                break
+            t = _timestamp_s(cap, frame_idx, fps)
+            if need_anchor:
+                frame_idx = int(round(t * fps))
+                need_anchor = False
+            first_frame = start_sec <= 0 and frame_idx == 0
+            if not (t + 1e-6 >= next_t or first_frame):
+                frame_idx += 1
+                continue
+            ok, frame = cap.retrieve()
+            if not ok:
+                break
+
         first_frame = start_sec <= 0 and frame_idx == 0
         if t + 1e-6 >= next_t or first_frame:
             yield FrameSample(frame_idx=frame_idx, timestamp_s=float(t), image_bgr=frame)
