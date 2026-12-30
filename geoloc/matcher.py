@@ -21,8 +21,11 @@ class MatchResult:
     candidates: list[dict]
 
 
-def carve_query_crops(frame_bgr: np.ndarray, crop_sizes: tuple[int, ...], stride_ratio: float = 0.5, max_crops: int = 48) -> list[dict]:
+def carve_query_crops(frame_bgr: np.ndarray, crop_sizes: tuple[int, ...] | None = None, stride_ratio: float = 0.5, max_crops: int = 48) -> list[dict]:
     h, w = frame_bgr.shape[:2]
+    if crop_sizes is None:
+        scale = max(1.0, min(h, w) / 1080.0)
+        crop_sizes = tuple(int(round(cs * scale)) for cs in (256, 384, 512, 768))
     crops = []
     # always include a downscaled full frame (the index is rotation-augmented,
     # so query-side rotation crops are not needed)
@@ -125,7 +128,7 @@ def locate_frame(
     index,
     metadata: list[dict],
     embedder: Embedder,
-    crop_sizes: tuple[int, ...] = (256, 384, 512, 768),
+    crop_sizes: tuple[int, ...] | None = None,
     crop_stride_ratio: float = 0.5,
     topk: int = 5,
     max_crops: int = 48,

@@ -123,7 +123,7 @@ def run_locate(args) -> list[dict]:
                 index=index,
                 metadata=metadata,
                 embedder=embedder,
-                crop_sizes=tuple(args.crop_sizes) if args.crop_sizes else cfg.crop_sizes,
+                crop_sizes=tuple(args.crop_sizes) if args.crop_sizes else None,
                 crop_stride_ratio=args.crop_stride_ratio or cfg.crop_stride_ratio,
                 topk=args.topk or cfg.topk,
                 max_crops=args.max_crops or cfg.max_crops,
@@ -200,8 +200,6 @@ def run_locate(args) -> list[dict]:
                         lat = 0.4 * lat + 0.6 * last_pos[0]
                         lon = 0.4 * lon + 0.6 * last_pos[1]
                     last_pos = (lat, lon)
-                    if anchor is None and status == "ok":
-                        anchor = (lat, lon, float(sample.timestamp_s))
 
             row = {
                 "timestamp_s": round(sample.timestamp_s, 3),
@@ -254,7 +252,7 @@ def build_parser() -> argparse.ArgumentParser:
     l.add_argument("--interval", type=float, default=LocateConfig.interval_sec, help="Seconds between sampled frames")
     l.add_argument("--start-time", default=None, help="Start processing at this video time: seconds ('90', '90.5') or clock ('1:30', '1:02:03'). MP4 only (ignored with a warning for live).")
     l.add_argument("--out", default="results")
-    l.add_argument("--crop-sizes", type=int, nargs="+", default=list(LocateConfig.crop_sizes))
+    l.add_argument("--crop-sizes", type=int, nargs="+", default=None, help="Query crop side lengths (auto-scaled from 256..768 for >1080p if omitted)")
     l.add_argument("--crop-stride-ratio", type=float, default=LocateConfig.crop_stride_ratio)
     l.add_argument("--topk", type=int, default=LocateConfig.topk)
     l.add_argument("--max-crops", type=int, default=LocateConfig.max_crops)

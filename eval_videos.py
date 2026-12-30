@@ -234,7 +234,7 @@ def _write_outputs(out_dir: Path, results: list[dict], index_dir: Path, locate_p
         "# Video Evaluation Summary",
         "",
         f"- **Index:** `{_describe_index(index_dir)}`",
-        f"- **Crop sizes:** `{locate_params['crop_sizes']}` | **Interval:** `{locate_params['interval']}s` | **Refine:** `{locate_params['refine']}` (min_inliers={locate_params['min_inliers']}) | **Max speed:** `{locate_params['max_speed_mps']} m/s`",
+        f"- **Crop sizes:** `{locate_params['crop_sizes'] or 'auto'}` | **Interval:** `{locate_params['interval']}s` | **Refine:** `{locate_params['refine']}` (min_inliers={locate_params['min_inliers']}) | **Max speed:** `{locate_params['max_speed_mps']} m/s`",
         "",
         "| Video | Start | Matched | Min (m) | Median (m) | Mean (m) | Max (m) | RANSAC N | RANSAC Min | RANSAC Median | RANSAC Mean | RANSAC Max |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -271,7 +271,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default="results/eval_videos", help="Output directory for summary files and tracks")
 
     p.add_argument("--interval", type=float, default=LocateConfig.interval_sec)
-    p.add_argument("--crop-sizes", type=int, nargs="+", default=list(LocateConfig.crop_sizes))
+    p.add_argument("--crop-sizes", type=int, nargs="+", default=None, help="Query crop side lengths (auto-scaled for >1080p if omitted)")
     p.add_argument("--crop-stride-ratio", type=float, default=LocateConfig.crop_stride_ratio)
     p.add_argument("--topk", type=int, default=LocateConfig.topk)
     p.add_argument("--max-crops", type=int, default=LocateConfig.max_crops)
