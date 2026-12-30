@@ -1,0 +1,214 @@
+from __future__ import annotations
+
+import json
+from dataclasses import asdict
+from pathlib import Path
+
+import cv2
+import faiss
+import numpy as np
+from tqdm import tqdm
+
+from .config import IndexConfig, TILE_SOURCES
+from .embedder import Embedder
+from .geo import AOI, pixel_in_tile_to_latlon
+from .tiles import download_aoi_tiles
+
+
+def _carve_patches(img: np.ndarray, patch_sizes: tuple[int, ...], stride: int) -> list[dict]:
+    h, w = img.shape[:2]
+    patches = []
+    for ps in patch_sizes:
+        if ps > max(h, w):
+            continue
+        y = 0
+        while y < h:
+            x = 0
+            while x < w:
+                x2 = min(w, x + ps)
+                y2 = min(h, y + ps)
+                x1 = max(0, x2 - ps)
+                y1 = max(0, y2 - ps)
+                crop = img[y1:y2, x1:x2]
+                if crop.shape[0] < ps // 2 or crop.shape[1] < ps // 2:
+                    pass
+                else:
+                    patches.append({"px": x1, "py": y1, "pw": crop.shape[1], "ph": crop.shape[0], "crop": crop})
+                if x2 >= w:
+                    break
+                x += stride
+            if y2 >= h:
+                break
+            y += stride
+    # dedupe by geometry
+    seen = set()
+    uniq = []
+    for p in patches:
+        k = (p["px"], p["py"], p["pw"], p["ph"])
+        if k in seen:
+            continue
+        seen.add(k)
+        uniq.append(p)
+    return uniq
+
+
+def _rotated_patch(img: np.ndarray, px: int, py: int, pw: int, ph: int, deg: float) -> np.ndarray:
+    """Patch rotated `deg` about its center, sampled from a padded window of the tile.
+
+    Corners of the rotated patch fall outside the original square; padding the
+    source window by one patch size on each side (clamped to tile bounds) means
+    those corners contain real adjacent imagery instead of fill.
+    """
+    if deg % 360.0 == 0.0:
+        return img[py : py + ph, px : px + pw]
+    m = max(pw, ph)
+    x0, y0 = max(0, px - m), max(0, py - m)
+    x1, y1 = min(img.shape[1], px + pw + m), min(img.shape[0], py + ph + m)
+    window = img[y0:y1, x0:x1]
+    cx, cy = px + pw / 2.0 - x0, py + ph / 2.0 - y0
+    M = cv2.getRotationMatrix2D((cx, cy), deg, 1.0)
+    return cv2.warpAffine(
+        window,
+        M,
+        (pw, ph),
+        flags=cv2.INTER_LINEAR,
+        borderMode=cv2.BORDER_REFLECT_101,
+    )
+
+
+def build_index(
+    aoi: AOI,
+    out_dir: str | Path,
+    zoom: int = 18,
+    source: str = "esri",
+    tile_url_template: str | None = None,
+    patch_sizes: tuple[int, ...] = (128, 256),
+    patch_stride: int = 64,
+    embed_model: str = "mobilenet_v3_small",
+    embed_batch: int = 16,
+    max_tiles: int = 400,
+    force_download: bool = False,
+    rotation_steps: int = 1,
+) -> dict:
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    tiles_dir = out / "tiles"
+    tiles_dir.mkdir(parents=True, exist_ok=True)
+
+    print(f"[index] AOI lat[{aoi.min_lat:.6f},{aoi.max_lat:.6f}] lon[{aoi.min_lon:.6f},{aoi.max_lon:.6f}] z={zoom} source={source}")
+    tile_records = download_aoi_tiles(
+        aoi=aoi,
+        zoom=zoom,
+        out_dir=tiles_dir,
+        source=source,
+        tile_url_template=tile_url_template,
+        max_tiles=max_tiles,
+        force=force_download,
+    )
+    print(f"[index] tiles: {len(tile_records)}")
+
+    embedder = Embedder(model_name=embed_model, batch_size=embed_batch)
+    print(f"[index] embedder: {embedder.model_name} backend={embedder._backend} dim={embedder.dim}")
+
+    if rotation_steps < 1:
+        raise ValueError("rotation_steps must be >= 1")
+    rot_angles = [i * 360.0 / rotation_steps for i in range(rotation_steps)]
+
+    metadata = []
+    vectors = []
+    patch_id = 0
+    batch_imgs = []
+    batch_meta = []
+
+    def flush():
+        nonlocal batch_imgs, batch_meta, vectors
+        if not batch_imgs:
+            return
+        vecs = embedder.embed_bgr(batch_imgs)
+        vectors.append(vecs)
+        metadata.extend(batch_meta)
+        batch_imgs = []
+        batch_meta = []
+
+    for rec in tqdm(tile_records, desc="indexing tiles"):
+        img = cv2.imread(rec["path"], cv2.IMREAD_COLOR)
+        if img is None:
+            print(f"[warn] cannot read {rec['path']}")
+            continue
+        patches = _carve_patches(img, patch_sizes=patch_sizes, stride=patch_stride)
+        for p in patches:
+            cx = p["px"] + p["pw"] / 2.0
+            cy = p["py"] + p["ph"] / 2.0
+            lat, lon = pixel_in_tile_to_latlon(rec["x"], rec["y"], cx, cy, rec["z"], tile_size=img.shape[1])
+            for deg in rot_angles:
+                meta = {
+                    "patch_id": patch_id,
+                    "tile_x": rec["x"],
+                    "tile_y": rec["y"],
+                    "z": rec["z"],
+                    "px": p["px"],
+                    "py": p["py"],
+                    "pw": p["pw"],
+                    "ph": p["ph"],
+                    "lat": lat,
+                    "lon": lon,
+                    "tile_path": rec["path"],
+                    "rot_deg": deg,
+                }
+                batch_imgs.append(_rotated_patch(img, p["px"], p["py"], p["pw"], p["ph"], deg))
+                batch_meta.append(meta)
+            patch_id += 1
+            if len(batch_imgs) >= embed_batch:
+                flush()
+    flush()
+
+    if not vectors:
+        raise RuntimeError("No patches indexed. Check AOI/zoom/source.")
+
+    mat = np.vstack(vectors).astype(np.float32)
+    faiss.normalize_L2(mat)
+    index = faiss.IndexFlatIP(mat.shape[1])
+    index.add(mat)
+
+    faiss_path = out / "index.faiss"
+    meta_path = out / "metadata.jsonl"
+    config_path = out / "config.json"
+    faiss.write_index(index, str(faiss_path))
+    with open(meta_path, "w", encoding="utf-8") as f:
+        for m in metadata:
+            f.write(json.dumps(m, ensure_ascii=False) + "\n")
+
+    config = {
+        "aoi": asdict(aoi),
+        "zoom": zoom,
+        "source": source,
+        "tile_url": tile_url_template,
+        "patch_sizes": list(patch_sizes),
+        "patch_stride": patch_stride,
+        "embed_model": embedder.model_name,
+        "embed_backend": embedder._backend,
+        "dim": int(mat.shape[1]),
+        "num_tiles": len(tile_records),
+        "num_patches": len(metadata),
+        "rotation_steps": rotation_steps,
+        "tiles_dir": str(tiles_dir),
+    }
+    with open(config_path, "w", encoding="utf-8") as f:
+        json.dump(config, f, indent=2)
+
+    print(f"[index] saved: {faiss_path}")
+    print(f"[index] patches: {len(metadata)} dim={mat.shape[1]}")
+    return config
+
+
+def load_index(index_dir: str | Path):
+    out = Path(index_dir)
+    index = faiss.read_index(str(out / "index.faiss"))
+    metadata = []
+    with open(out / "metadata.jsonl", "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                metadata.append(json.loads(line))
+    config = json.loads((out / "config.json").read_text(encoding="utf-8"))
+    return index, metadata, config

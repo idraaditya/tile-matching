@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "drone-geoloc"
+version = "0.1.0"
+description = "Locate a drone from video frames by matching against satellite imagery with FAISS"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "opencv-python>=4.8",
+  "faiss-cpu>=1.7",
+  "requests>=2.31",
+  "tqdm>=4.66",
+  "Pillow>=10.0",
+  "pyproj>=3.6",
+]
+
+[project.optional-dependencies]
+torch = ["torch>=2.1", "torchvision>=0.16"]
+
+[tool.setuptools.packages.find]
+include = ["geoloc*"]
