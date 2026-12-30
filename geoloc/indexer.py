@@ -130,36 +130,85 @@ def build_index(
         batch_imgs = []
         batch_meta = []
 
-    for rec in tqdm(tile_records, desc="indexing tiles"):
+    if not tile_records:
+        raise RuntimeError("No tiles downloaded. Check AOI/zoom/source.")
+
+    # Stitch tiles into an AOI mosaic so patches and rotations span tile boundaries
+    # cleanly instead of being clipped or reflected at 256x256 tile edges.
+    tile_imgs: dict[tuple[int, int], np.ndarray] = {}
+    tile_paths: dict[tuple[int, int], str] = {}
+    tile_size = None
+    for rec in tile_records:
         img = cv2.imread(rec["path"], cv2.IMREAD_COLOR)
         if img is None:
             print(f"[warn] cannot read {rec['path']}")
             continue
-        patches = _carve_patches(img, patch_sizes=patch_sizes, stride=patch_stride)
-        for p in patches:
-            cx = p["px"] + p["pw"] / 2.0
-            cy = p["py"] + p["ph"] / 2.0
-            lat, lon = pixel_in_tile_to_latlon(rec["x"], rec["y"], cx, cy, rec["z"], tile_size=img.shape[1])
-            for deg in rot_angles:
-                meta = {
-                    "patch_id": patch_id,
-                    "tile_x": rec["x"],
-                    "tile_y": rec["y"],
-                    "z": rec["z"],
-                    "px": p["px"],
-                    "py": p["py"],
-                    "pw": p["pw"],
-                    "ph": p["ph"],
-                    "lat": lat,
-                    "lon": lon,
-                    "tile_path": rec["path"],
-                    "rot_deg": deg,
-                }
-                batch_imgs.append(_rotated_patch(img, p["px"], p["py"], p["pw"], p["ph"], deg))
-                batch_meta.append(meta)
-            patch_id += 1
-            if len(batch_imgs) >= embed_batch:
-                flush()
+        if tile_size is None:
+            tile_size = img.shape[1]
+        tile_imgs[(rec["x"], rec["y"])] = img
+        tile_paths[(rec["x"], rec["y"])] = rec["path"]
+
+    if not tile_imgs or tile_size is None:
+        raise RuntimeError("No readable tiles. Check AOI/zoom/source.")
+
+    xmin = min(x for x, _ in tile_imgs)
+    xmax = max(x for x, _ in tile_imgs)
+    ymin = min(y for _, y in tile_imgs)
+    ymax = max(y for _, y in tile_imgs)
+    grid_w = xmax - xmin + 1
+    grid_h = ymax - ymin + 1
+    mosaic = np.zeros((grid_h * tile_size, grid_w * tile_size, 3), dtype=np.uint8)
+    valid_tiles = np.zeros((grid_h, grid_w), dtype=bool)
+    for (tx, ty), img in tile_imgs.items():
+        gx, gy = tx - xmin, ty - ymin
+        mosaic[gy * tile_size : (gy + 1) * tile_size, gx * tile_size : (gx + 1) * tile_size] = img
+        valid_tiles[gy, gx] = True
+
+    patches = _carve_patches(mosaic, patch_sizes=patch_sizes, stride=patch_stride)
+    for p in tqdm(patches, desc="indexing patches"):
+        mx, my, pw, ph = p["px"], p["py"], p["pw"], p["ph"]
+        gx0, gy0 = mx // tile_size, my // tile_size
+        gx1, gy1 = (mx + pw - 1) // tile_size, (my + ph - 1) // tile_size
+        if not valid_tiles[gy0 : gy1 + 1, gx0 : gx1 + 1].all():
+            continue
+
+        cx_m = mx + pw / 2.0
+        cy_m = my + ph / 2.0
+        cx_tile = xmin + int(cx_m // tile_size)
+        cy_tile = ymin + int(cy_m // tile_size)
+        if (cx_tile, cy_tile) not in tile_paths:
+            cx_tile, cy_tile = xmin + gx0, ymin + gy0
+
+        px_in_tile = int(mx - (cx_tile - xmin) * tile_size)
+        py_in_tile = int(my - (cy_tile - ymin) * tile_size)
+        lat, lon = pixel_in_tile_to_latlon(
+            cx_tile,
+            cy_tile,
+            px_in_tile + pw / 2.0,
+            py_in_tile + ph / 2.0,
+            zoom,
+            tile_size=tile_size,
+        )
+        for deg in rot_angles:
+            meta = {
+                "patch_id": patch_id,
+                "tile_x": cx_tile,
+                "tile_y": cy_tile,
+                "z": zoom,
+                "px": px_in_tile,
+                "py": py_in_tile,
+                "pw": pw,
+                "ph": ph,
+                "lat": lat,
+                "lon": lon,
+                "tile_path": tile_paths[(cx_tile, cy_tile)],
+                "rot_deg": deg,
+            }
+            batch_imgs.append(_rotated_patch(mosaic, mx, my, pw, ph, deg))
+            batch_meta.append(meta)
+        patch_id += 1
+        if len(batch_imgs) >= embed_batch:
+            flush()
     flush()
 
     if not vectors:

@@ -235,7 +235,7 @@ For production, use an imagery source you are licensed to download and cache (e.
 | `--interval` | float, `5.0` | Seconds between sampled frames. |
 | `--start-time` | str, `None` | Begin processing at this video time: seconds (`90`, `90.5`) or clock format (`1:30`, `1:02:03`). MP4 sources only; ignored with a warning for live. |
 | `--out` | path, `results` | Directory for `track.csv` and `track.geojson`. |
-| `--crop-sizes` | int..., `256 384 512 768` | Query crop side lengths (1080p frame carving). |
+| `--crop-sizes` | int..., `256 384 512 768` | Query crop side lengths (tuned for 1080p; use e.g. `1024 1536 2048` for 4K video). |
 | `--crop-stride-ratio` | float, `0.5` | Stride as a fraction of crop size. |
 | `--topk` | int, `5` | FAISS neighbors per crop. |
 | `--max-crops` | int, `48` | Maximum crops per frame. |
@@ -244,7 +244,7 @@ For production, use an imagery source you are licensed to download and cache (e.
 | `--min-confidence` | float, `0.20` | Minimum confidence in the initial FAISS vote. |
 | `--refine` / `--no-refine` | bool, enabled | Toggle SIFT/ORB geometric refinement. |
 | `--refine-topn` | int, `3` | How many distinct top candidates to geometrically verify (keeps the one with most inliers). |
-| `--min-inliers` | int, `8` | Minimum RANSAC inliers to accept refinement. |
+| `--min-inliers` | int, `15` | Minimum RANSAC inliers to accept refinement. |
 | `--max-error-m` | float, `50.0` | Estimated-error threshold for `ok` vs `low_confidence`. |
 | `--max-frames` | int, `None` | Stop after N sampled frames (handy for testing). |
 
@@ -314,10 +314,10 @@ Standard GeoJSON `FeatureCollection`:
 | Symptom | Adjustment |
 |---|---|
 | Most fixes `low_confidence` | Use `--zoom 19`/`20`, tighten AOI to the actual flight area, `--source esri` with fresh imagery. |
-| Good matches but ~30–80 m offset | Enable refinement (default on), lower `--min-inliers` to 6 if few features, `--zoom 19`. |
+| Good matches but ~30–80 m offset | Enable refinement (default on), lower `--min-inliers` to 10 if few features, `--zoom 19`. |
 | False matches in repetitive areas (fields, grids) | Shrink AOI, increase `--vote-radius-m` penalties indirectly via smaller `--topk`, prefer refined (`sift_ransac`) fixes only. |
 | Too slow per frame | Reduce `--max-crops` (e.g. 24), `--crop-sizes 256 512`, `--topk 3`, use `--no-refine`. |
-| Query frame FOV very wide/narrow | Add/remove entries in `--crop-sizes` to match the ground footprint in pixels. |
+| Query frame is 4K or FOV very wide/narrow | Scale `--crop-sizes` to match frame resolution & ground footprint (e.g., `--crop-sizes 1024 1536 2048` for 4K 3840×2160). |
 | Reference tiles missing/corrupt | Delete cached tile file or pass `--force-download`. |
 
 Defaults are tuned for 1080p nadir frames at 50–100 m against z18–19 imagery.

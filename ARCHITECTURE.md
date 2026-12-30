@@ -135,20 +135,20 @@ This is the core georeferencing invariant: **every index vector is tied to a spe
   3. Iterates `x`, `y`; writes `<out>/tiles/z{z}_x{x}_y{y}.png`; skips existing files unless `force=True`; throttles with `delay=0.05 s` between requests.
   4. Returns records containing `z, x, y, path, url, lat_min, lon_min, lat_max, lon_max`.
 
-### 4.2 Reference patch carving (`geoloc/indexer.py:18`)
-`_carve_patches(img, patch_sizes, stride)` slides square windows of each size in `patch_sizes` (default `(128, 256)`) with step `stride` (default `64`), anchored to the bottom-right edges so boundary regions are covered. Patches smaller than half the requested size are dropped; patches are deduplicated by `(px, py, pw, ph)`. For a 256×256 tile this yields 9 patches of 128 px (3×3 grid) + 1 patch of 256 px = 10 patches.
+### 4.2 Reference patch carving (`geoloc/indexer.py`)
+`build_index` first stitches all downloaded tiles into a single AOI mosaic (`grid_h·tile_size × grid_w·tile_size`) and tracks a `valid_tiles` mask. `_carve_patches(mosaic, patch_sizes, stride)` then slides square windows of each size in `patch_sizes` (default `(128, 256)`) with step `stride` (default `64`), anchored to the bottom-right edges so boundary regions are covered. Patches smaller than half the requested size or touching missing tiles are dropped; patches are deduplicated by `(px, py, pw, ph)`.
 
-**Why overlap:** a visual feature falling on a patch border is centered in a neighboring patch, increasing the chance of a strong global descriptor match and providing denser georeferencing (patch center ≈ ±19 m at z19 for 128 px patches).
+**Why stitch + overlap:** stitching the AOI before carving ensures features straddling 256×256 tile seams appear intact in cross-tile patches, and overlapping strides center features inside neighboring patches for stronger global descriptor matches and denser georeferencing (patch center ≈ ±19 m at z19 for 128 px patches).
 
 ### 4.3 Rotation augmentation (`_rotated_patch`, indexer.py)
 CNN global descriptors are not rotation-invariant, so a drone frame at arbitrary yaw would not match its north-up reference patch. Instead of rotating queries at locate time (tested: dilutes softmax clustering in repetitive areas), the **index** is rotation-augmented: each patch is embedded at `rotation_steps` evenly spaced angles (`0°, 360°/N, …`; default `N=8`).
 
-- `_rotated_patch(img, px, py, pw, ph, deg)` extracts a window padded by one patch size on each side (clamped to tile bounds), then `cv2.warpAffine` rotates about the patch center to output size `(pw, ph)` with `BORDER_REFLECT_101`. Padding matters because the corners of a 45°-rotated square sample source points outside the original patch; the padded window supplies real adjacent imagery instead of fill.
-- All rotations of a patch share the same `patch_id`, `lat`, `lon`, and pixel box — `patch_id` is the dedup key at query time. Each metadata record adds `rot_deg`.
+- `_rotated_patch(mosaic, mx, my, pw, ph, deg)` extracts a window padded by one patch size on each side from the stitched mosaic (clamped to mosaic bounds), then `cv2.warpAffine` rotates about the patch center to output size `(pw, ph)` with `BORDER_REFLECT_101`. Sampling from the mosaic supplies real adjacent imagery across tile boundaries for rotated corners.
+- All rotations of a patch share the same `patch_id`, `lat`, `lon`, and pixel box (`tile_x`, `tile_y` of the patch center's tile, with `px, py` relative to that tile) — `patch_id` is the dedup key at query time. Each metadata record adds `rot_deg`.
 
-### 4.4 Geotagging and batching (`build_index`, indexer.py:55)
+### 4.4 Geotagging and batching (`build_index`, indexer.py)
 For each patch:
-- center pixel `(cx, cy) = (px + pw/2, py + ph/2)` → `lat, lon = pixel_in_tile_to_latlon(tile_x, tile_y, cx, cy, z, tile_size=img.shape[1])`.
+- center pixel `(px_in_tile + pw/2, py_in_tile + ph/2)` → `lat, lon = pixel_in_tile_to_latlon(cx_tile, cy_tile, ..., zoom, tile_size=tile_size)`.
 - For each rotation angle: build a metadata record (`patch_id` shared across rotations, `tile_x`, `tile_y`, `z`, `px, py, pw, ph`, `lat, lon`, `tile_path`, `rot_deg`) and the rotated crop.
 - Accumulate crops + metadata in batches of `--embed-batch`; `flush()` embeds and appends to `vectors`, extending `metadata` in the **same order**. **Order alignment between `metadata[i]` and FAISS vector `i` is a critical invariant.**
 
@@ -220,20 +220,20 @@ status     = "ok" if confidence >= min_confidence and confidence_m <= 100 else "
 `MatchResult` (matcher.py:12) carries `lat, lon, confidence, confidence_m, method, match_patch_id, status, candidates`. `candidates` holds up to `refine_topn` (default 3) distinct best-scoring candidates from different geo clusters, each with full `meta`, so rotation-tolerant geometric verification can try several spatially distinct hypotheses instead of only the top FAISS vote.
 
 ### 5.6 Geometric verification / refinement (`geoloc/refine.py`)
-Global CNN embeddings localize coarsely; local-feature geometry pins down the exact pixel. `refine_with_orb(frame_bgr, match_meta, est_lat, est_lon, min_inliers=8)` (name retained for compatibility; tries SIFT first):
+Global CNN embeddings localize coarsely; local-feature geometry pins down the exact pixel. `refine_with_orb(frame_bgr, match_meta, est_lat, est_lon, min_inliers=15)` (name retained for compatibility; tries SIFT first):
 
-1. Load `tile_path` from the candidate's metadata (the cached reference tile).
-2. Crop a padded reference window around the matched patch: `margin = 2 · max(pw, ph)`, bounded by tile edges → `ref_crop`, with origin `(x1, y1)` in tile pixels.
-3. Resize the whole query frame to `ref_crop` dimensions (`INTER_AREA`) so feature scales are comparable.
+1. Stitch the 3×3 tile neighborhood around `(tile_x, tile_y)` via `_load_3x3_neighborhood(tile_path, tx, ty, z)` so cross-tile footprints are preserved.
+2. Crop a padded reference window around the matched patch: `margin = max(pw, ph, tile_size)`, clamped to the 3×3 stitched neighborhood → `ref_crop`, with origin `(x1, y1)` in stitched pixels.
+3. Resize `frame_bgr` **preserving aspect ratio** (`scale = min(ref_w / fw, ref_h / fh)`) so feature scales are comparable without squashing 16:9 frames into 1:1.
 4. For `detector in ("sift", "orb")`:
    - `cv2.SIFT_create(3000)` + `NORM_L2` + Lowe ratio `0.75`, else `cv2.ORB_create(3000)` + `NORM_HAMMING` + ratio `0.78`.
    - k-NN (`k=2`) BFMatcher ratio test → `good` matches; require `≥ min_inliers`.
-   - `cv2.findHomography(src, dst, cv2.RANSAC, 5.0)` → `H`, inlier mask; require `inliers ≥ min_inliers`. First detector that succeeds wins (SIFT almost always).
-5. Map the **query frame center** `(wq/2, hq/2)` through `H` to `ref_crop` coordinates, add `(x1, y1)` → `(tile_px, tile_py)`, clamp to tile bounds, and convert with `pixel_in_tile_to_latlon(tile_x, tile_y, tile_px, tile_py, z, tile_size=ref.shape[1])`.
-6. Sanity guards: haversine shift from FAISS estimate must be ≤500 m (rejects degenerate homographies). Otherwise return `None` (FAISS-only fix kept).
+   - `cv2.findHomography(src, dst, cv2.RANSAC, 5.0)` → `H`, inlier mask; require `inliers ≥ min_inliers` and `_is_valid_homography(H, qw, qh, ref_w, ref_h)` (positive determinant, singular-value scale in `[0.2, 5.0]` with aspect ratio `≤ 2.5`, bounded perspective tilt, mapped center inside `ref_crop`, convex quad area in `[0.04, 4.0]` of `ref_crop`). First detector that succeeds wins.
+5. Map the **query frame center** `(qw/2, qh/2)` through `H` to `ref_crop` coordinates, convert to `(rel_px, rel_py)` relative to tile `(tx, ty)`, and convert with `pixel_in_tile_to_latlon(tx, ty, rel_px, rel_py, z, tile_size=tile_size)`.
+6. Sanity guards: haversine shift from FAISS estimate must be ≤500 m. Otherwise return `None` (FAISS-only fix kept).
 7. Return `{lat, lon, confidence_m: max(5, 40·(1 - inlier_ratio) + 5), inliers, inlier_ratio, method: "faiss+sift_ransac"|"faiss+orb_ransac", refine_shift_m}`.
 
-`cli.py:run_locate` applies refinement across `res.candidates[:refine_topn]` (`--refine-topn`, default 3), picking the refined pose with the most RANSAC inliers (tie-break: lower `confidence_m`). It updates `lat/lon`, takes `min` of error estimates, sets `method`, and boosts confidence to `max(conf, min(0.99, 0.5 + 0.5·inlier_ratio))`. If all candidates fail geometric verification, the FAISS-only vote is kept.
+`cli.py:run_locate` applies refinement across `res.candidates[:refine_topn]` (`--refine-topn`, default 3), picking the refined pose with the most RANSAC inliers (tie-break: lower `confidence_m`). It updates `lat/lon`, takes `min` of error estimates, sets `method`, and sets confidence to `max(conf, min(0.99, 0.4 + 0.35·min(1.0, inliers/40) + 0.25·inlier_ratio))`. If all candidates fail geometric verification, the FAISS-only vote is kept.
 
 **Assumption:** `H` maps the full frame (resized) to the tile plane, so the frame center corresponds to the drone's nadir ground point. This holds for nadir cameras; tilted cameras would need projective rectification of the optical axis instead.
 
@@ -276,7 +276,7 @@ All defaults live in `geoloc/config.py` as `IndexConfig`, `LocateConfig`, and `T
 | `min_confidence` | 0.20 | Initial vote confidence floor. |
 | `refine` | True | Enable SIFT/ORB refinement. |
 | `refine_topn` | 3 | Number of distinct top candidates to geometrically verify; the one with most RANSAC inliers wins (§5.6). |
-| `min_inliers` | 8 | RANSAC inlier threshold. |
+| `min_inliers` | 15 | RANSAC inlier threshold. |
 | `max_error_m` | 50.0 | `ok`/`low_confidence` threshold. |
 
 Hard-coded algorithm constants: softmax temperature `0.04` (`matcher.py:76`), RANSAC reprojection threshold `5.0 px` (`refine.py:70`), refinement jump guard `500 m` (`refine.py:99`), full-frame downscale `512×512` (`matcher.py:28`), torch thread cap `4` (`embedder.py:33`).
@@ -339,7 +339,7 @@ Ordered by expected accuracy gain:
 
 1. **Stronger global embeddings:** swap backbone to DINOv2-small/ViT (self-supervised aerial features generalize better across domains) by extending `Embedder` and keeping `dim` in `config.json`.
 2. **Deep local feature matching:** replace SIFT/ORB with LightGlue/SuperPoint or LoFTR in `refine.py` for difficult low-texture scenes.
-3. **Tile stitching:** mosaic adjacent tiles before carving so patches aren't clipped at tile seams (currently cross-tile features near boundaries can be missed).
+3. **Larger cross-tile patch sizes:** now that `build_index` stitches the AOI mosaic, test larger `patch_sizes` (e.g. `384`, `512`) for high-altitude or 4K feeds.
 4. **Temporal smoothing:** add a Kalman filter / rolling median over consecutive fixes in `cli.py` to remove single-frame outliers and handle brief occlusions.
 5. **Multi-scale / multi-zoom index:** index at two zooms and select by estimated altitude/FOV; improves robustness when altitude varies beyond 50–100 m.
 6. **Vector index scaling:** for large AOIs, use `faiss.IndexIVFFlat` or `IndexIVFPQ` with training, or shard by geographic quadrant; monitor recall against `IndexFlatIP`.

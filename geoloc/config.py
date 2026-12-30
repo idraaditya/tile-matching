@@ -31,5 +31,5 @@ class LocateConfig:
     min_confidence: float = 0.20
     refine: bool = True
     refine_topn: int = 3
-    min_inliers: int = 8
+    min_inliers: int = 15
     max_error_m: float = 50.0

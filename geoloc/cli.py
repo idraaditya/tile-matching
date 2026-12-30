@@ -155,7 +155,10 @@ def run_locate(args) -> list[dict]:
                     lon = best_refined["lon"]
                     confidence_m = min(confidence_m, float(best_refined["confidence_m"]))
                     method = best_refined["method"]
-                    confidence = max(confidence, min(0.99, 0.5 + 0.5 * float(best_refined.get("inlier_ratio", 0.0))))
+                    inliers = int(best_refined.get("inliers", 0))
+                    inlier_ratio = float(best_refined.get("inlier_ratio", 0.0))
+                    geom_conf = 0.4 + 0.35 * min(1.0, inliers / 40.0) + 0.25 * inlier_ratio
+                    confidence = max(confidence, min(0.99, geom_conf))
 
             # final status against requested threshold
             if status != "no_match":

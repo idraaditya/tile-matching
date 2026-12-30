@@ -1,0 +1,1042 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4921027,
+          28.4637756
+        ]
+      },
+      "properties": {
+        "timestamp_s": 95.0,
+        "frame_idx": 2850,
+        "lat": 28.4637756,
+        "lon": 77.4921027,
+        "confidence": 0.7986,
+        "confidence_m": 17.63,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920223,
+          28.4638022
+        ]
+      },
+      "properties": {
+        "timestamp_s": 100.0,
+        "frame_idx": 3000,
+        "lat": 28.4638022,
+        "lon": 77.4920223,
+        "confidence": 0.546,
+        "confidence_m": 66.45,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920958,
+          28.4637604
+        ]
+      },
+      "properties": {
+        "timestamp_s": 105.0,
+        "frame_idx": 3150,
+        "lat": 28.4637604,
+        "lon": 77.4920958,
+        "confidence": 0.7924,
+        "confidence_m": 17.22,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4921552,
+          28.463809
+        ]
+      },
+      "properties": {
+        "timestamp_s": 110.0,
+        "frame_idx": 3300,
+        "lat": 28.463809,
+        "lon": 77.4921552,
+        "confidence": 0.7195,
+        "confidence_m": 20.48,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920866,
+          28.4637541
+        ]
+      },
+      "properties": {
+        "timestamp_s": 115.0,
+        "frame_idx": 3450,
+        "lat": 28.4637541,
+        "lon": 77.4920866,
+        "confidence": 0.7242,
+        "confidence_m": 18.33,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4921452,
+          28.4638001
+        ]
+      },
+      "properties": {
+        "timestamp_s": 120.0,
+        "frame_idx": 3600,
+        "lat": 28.4638001,
+        "lon": 77.4921452,
+        "confidence": 0.702,
+        "confidence_m": 23.29,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4921221,
+          28.4637612
+        ]
+      },
+      "properties": {
+        "timestamp_s": 125.0,
+        "frame_idx": 3750,
+        "lat": 28.4637612,
+        "lon": 77.4921221,
+        "confidence": 0.7877,
+        "confidence_m": 17.97,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920886,
+          28.4637603
+        ]
+      },
+      "properties": {
+        "timestamp_s": 130.0,
+        "frame_idx": 3900,
+        "lat": 28.4637603,
+        "lon": 77.4920886,
+        "confidence": 0.7338,
+        "confidence_m": 21.0,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920488,
+          28.4637362
+        ]
+      },
+      "properties": {
+        "timestamp_s": 135.0,
+        "frame_idx": 4050,
+        "lat": 28.4637362,
+        "lon": 77.4920488,
+        "confidence": 0.7312,
+        "confidence_m": 20.0,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920836,
+          28.4637618
+        ]
+      },
+      "properties": {
+        "timestamp_s": 140.0,
+        "frame_idx": 4200,
+        "lat": 28.4637618,
+        "lon": 77.4920836,
+        "confidence": 0.7102,
+        "confidence_m": 21.97,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4921364,
+          28.4638113
+        ]
+      },
+      "properties": {
+        "timestamp_s": 145.0,
+        "frame_idx": 4350,
+        "lat": 28.4638113,
+        "lon": 77.4921364,
+        "confidence": 0.7415,
+        "confidence_m": 22.56,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6969
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920877,
+          28.4641327
+        ]
+      },
+      "properties": {
+        "timestamp_s": 150.0,
+        "frame_idx": 4500,
+        "lat": 28.4641327,
+        "lon": 77.4920877,
+        "confidence": 0.7676,
+        "confidence_m": 21.19,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6898
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920857,
+          28.4642825
+        ]
+      },
+      "properties": {
+        "timestamp_s": 155.0,
+        "frame_idx": 4650,
+        "lat": 28.4642825,
+        "lon": 77.4920857,
+        "confidence": 0.6411,
+        "confidence_m": 30.22,
+        "status": "ok",
+        "method": "faiss+orb_ransac",
+        "match_patch_id": 6898
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4909623,
+          28.4630425
+        ]
+      },
+      "properties": {
+        "timestamp_s": 160.0,
+        "frame_idx": 4800,
+        "lat": 28.4630425,
+        "lon": 77.4909623,
+        "confidence": 0.7168,
+        "confidence_m": 50.76,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 7185
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4912676,
+          28.4628997
+        ]
+      },
+      "properties": {
+        "timestamp_s": 165.0,
+        "frame_idx": 4950,
+        "lat": 28.4628997,
+        "lon": 77.4912676,
+        "confidence": 0.7025,
+        "confidence_m": 53.13,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 7113
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.491842,
+          28.4627901
+        ]
+      },
+      "properties": {
+        "timestamp_s": 170.0,
+        "frame_idx": 5100,
+        "lat": 28.4627901,
+        "lon": 77.491842,
+        "confidence": 0.4841,
+        "confidence_m": 67.81,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 7261
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4910874,
+          28.4653093
+        ]
+      },
+      "properties": {
+        "timestamp_s": 175.0,
+        "frame_idx": 5250,
+        "lat": 28.4653093,
+        "lon": 77.4910874,
+        "confidence": 0.4588,
+        "confidence_m": 70.47,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 6601
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4876084,
+          28.4654538
+        ]
+      },
+      "properties": {
+        "timestamp_s": 180.0,
+        "frame_idx": 5400,
+        "lat": 28.4654538,
+        "lon": 77.4876084,
+        "confidence": 0.5104,
+        "confidence_m": 48.37,
+        "status": "ok",
+        "method": "faiss_vote",
+        "match_patch_id": 6591
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4835612,
+          28.4675349
+        ]
+      },
+      "properties": {
+        "timestamp_s": 185.0,
+        "frame_idx": 5550,
+        "lat": 28.4675349,
+        "lon": 77.4835612,
+        "confidence": 0.4321,
+        "confidence_m": 83.52,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 5995
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4909916,
+          28.4627261
+        ]
+      },
+      "properties": {
+        "timestamp_s": 190.0,
+        "frame_idx": 5700,
+        "lat": 28.4627261,
+        "lon": 77.4909916,
+        "confidence": 0.4489,
+        "confidence_m": 80.14,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 7257
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4965994,
+          28.4646554
+        ]
+      },
+      "properties": {
+        "timestamp_s": 195.0,
+        "frame_idx": 5850,
+        "lat": 28.4646554,
+        "lon": 77.4965994,
+        "confidence": 0.483,
+        "confidence_m": 63.56,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 6763
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.499906,
+          28.4629896
+        ]
+      },
+      "properties": {
+        "timestamp_s": 200.0,
+        "frame_idx": 6000,
+        "lat": 28.4629896,
+        "lon": 77.499906,
+        "confidence": 0.4848,
+        "confidence_m": 47.79,
+        "status": "ok",
+        "method": "faiss_vote",
+        "match_patch_id": 7138
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4999267,
+          28.4630814
+        ]
+      },
+      "properties": {
+        "timestamp_s": 205.0,
+        "frame_idx": 6150,
+        "lat": 28.4630814,
+        "lon": 77.4999267,
+        "confidence": 0.4898,
+        "confidence_m": 57.97,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 7138
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4934303,
+          28.4653268
+        ]
+      },
+      "properties": {
+        "timestamp_s": 210.0,
+        "frame_idx": 6300,
+        "lat": 28.4653268,
+        "lon": 77.4934303,
+        "confidence": 0.5248,
+        "confidence_m": 71.17,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 6608
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920133,
+          28.4639565
+        ]
+      },
+      "properties": {
+        "timestamp_s": 215.0,
+        "frame_idx": 6450,
+        "lat": 28.4639565,
+        "lon": 77.4920133,
+        "confidence": 0.7766,
+        "confidence_m": 25.34,
+        "status": "ok",
+        "method": "faiss+orb_ransac",
+        "match_patch_id": 6609
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920595,
+          28.4639674
+        ]
+      },
+      "properties": {
+        "timestamp_s": 220.0,
+        "frame_idx": 6600,
+        "lat": 28.4639674,
+        "lon": 77.4920595,
+        "confidence": 0.7179,
+        "confidence_m": 22.14,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6608
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920234,
+          28.4639627
+        ]
+      },
+      "properties": {
+        "timestamp_s": 225.0,
+        "frame_idx": 6750,
+        "lat": 28.4639627,
+        "lon": 77.4920234,
+        "confidence": 0.8388,
+        "confidence_m": 23.79,
+        "status": "ok",
+        "method": "faiss+orb_ransac",
+        "match_patch_id": 6535
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920793,
+          28.4639573
+        ]
+      },
+      "properties": {
+        "timestamp_s": 230.0,
+        "frame_idx": 6900,
+        "lat": 28.4639573,
+        "lon": 77.4920793,
+        "confidence": 0.7924,
+        "confidence_m": 17.22,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6609
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920782,
+          28.4639283
+        ]
+      },
+      "properties": {
+        "timestamp_s": 235.0,
+        "frame_idx": 7050,
+        "lat": 28.4639283,
+        "lon": 77.4920782,
+        "confidence": 0.6982,
+        "confidence_m": 23.89,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6535
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920643,
+          28.4639306
+        ]
+      },
+      "properties": {
+        "timestamp_s": 240.0,
+        "frame_idx": 7200,
+        "lat": 28.4639306,
+        "lon": 77.4920643,
+        "confidence": 0.7304,
+        "confidence_m": 27.14,
+        "status": "ok",
+        "method": "faiss+orb_ransac",
+        "match_patch_id": 6535
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4920538,
+          28.4639065
+        ]
+      },
+      "properties": {
+        "timestamp_s": 245.0,
+        "frame_idx": 7350,
+        "lat": 28.4639065,
+        "lon": 77.4920538,
+        "confidence": 0.6522,
+        "confidence_m": 25.65,
+        "status": "ok",
+        "method": "faiss+sift_ransac",
+        "match_patch_id": 6535
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4934979,
+          28.4654454
+        ]
+      },
+      "properties": {
+        "timestamp_s": 250.0,
+        "frame_idx": 7500,
+        "lat": 28.4654454,
+        "lon": 77.4934979,
+        "confidence": 0.6024,
+        "confidence_m": 60.81,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 6535
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4935281,
+          28.4654071
+        ]
+      },
+      "properties": {
+        "timestamp_s": 255.0,
+        "frame_idx": 7650,
+        "lat": 28.4654071,
+        "lon": 77.4935281,
+        "confidence": 0.5708,
+        "confidence_m": 65.22,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 6535
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4935518,
+          28.4654024
+        ]
+      },
+      "properties": {
+        "timestamp_s": 260.0,
+        "frame_idx": 7800,
+        "lat": 28.4654024,
+        "lon": 77.4935518,
+        "confidence": 0.5269,
+        "confidence_m": 65.3,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 6608
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4935553,
+          28.4653266
+        ]
+      },
+      "properties": {
+        "timestamp_s": 265.0,
+        "frame_idx": 7950,
+        "lat": 28.4653266,
+        "lon": 77.4935553,
+        "confidence": 0.4835,
+        "confidence_m": 64.07,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 6608
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4978664,
+          28.4681189
+        ]
+      },
+      "properties": {
+        "timestamp_s": 270.0,
+        "frame_idx": 8100,
+        "lat": 28.4681189,
+        "lon": 77.4978664,
+        "confidence": 0.4759,
+        "confidence_m": 46.84,
+        "status": "ok",
+        "method": "faiss_vote",
+        "match_patch_id": 5964
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4978779,
+          28.4681237
+        ]
+      },
+      "properties": {
+        "timestamp_s": 275.0,
+        "frame_idx": 8250,
+        "lat": 28.4681237,
+        "lon": 77.4978779,
+        "confidence": 0.4929,
+        "confidence_m": 45.22,
+        "status": "ok",
+        "method": "faiss_vote",
+        "match_patch_id": 5964
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4936412,
+          28.4652361
+        ]
+      },
+      "properties": {
+        "timestamp_s": 280.0,
+        "frame_idx": 8400,
+        "lat": 28.4652361,
+        "lon": 77.4936412,
+        "confidence": 0.475,
+        "confidence_m": 63.76,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 6609
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4961853,
+          28.4633778
+        ]
+      },
+      "properties": {
+        "timestamp_s": 285.0,
+        "frame_idx": 8550,
+        "lat": 28.4633778,
+        "lon": 77.4961853,
+        "confidence": 0.4606,
+        "confidence_m": 56.42,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 7127
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4979062,
+          28.4680877
+        ]
+      },
+      "properties": {
+        "timestamp_s": 290.0,
+        "frame_idx": 8700,
+        "lat": 28.4680877,
+        "lon": 77.4979062,
+        "confidence": 0.4466,
+        "confidence_m": 44.69,
+        "status": "ok",
+        "method": "faiss_vote",
+        "match_patch_id": 5964
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.4824027,
+          28.4604985
+        ]
+      },
+      "properties": {
+        "timestamp_s": 295.0,
+        "frame_idx": 8850,
+        "lat": 28.4604985,
+        "lon": 77.4824027,
+        "confidence": 0.603,
+        "confidence_m": 72.4,
+        "status": "low_confidence",
+        "method": "faiss_vote",
+        "match_patch_id": 7744
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.4921027,
+            28.4637756
+          ],
+          [
+            77.4920223,
+            28.4638022
+          ],
+          [
+            77.4920958,
+            28.4637604
+          ],
+          [
+            77.4921552,
+            28.463809
+          ],
+          [
+            77.4920866,
+            28.4637541
+          ],
+          [
+            77.4921452,
+            28.4638001
+          ],
+          [
+            77.4921221,
+            28.4637612
+          ],
+          [
+            77.4920886,
+            28.4637603
+          ],
+          [
+            77.4920488,
+            28.4637362
+          ],
+          [
+            77.4920836,
+            28.4637618
+          ],
+          [
+            77.4921364,
+            28.4638113
+          ],
+          [
+            77.4920877,
+            28.4641327
+          ],
+          [
+            77.4920857,
+            28.4642825
+          ],
+          [
+            77.4909623,
+            28.4630425
+          ],
+          [
+            77.4912676,
+            28.4628997
+          ],
+          [
+            77.491842,
+            28.4627901
+          ],
+          [
+            77.4910874,
+            28.4653093
+          ],
+          [
+            77.4876084,
+            28.4654538
+          ],
+          [
+            77.4835612,
+            28.4675349
+          ],
+          [
+            77.4909916,
+            28.4627261
+          ],
+          [
+            77.4965994,
+            28.4646554
+          ],
+          [
+            77.499906,
+            28.4629896
+          ],
+          [
+            77.4999267,
+            28.4630814
+          ],
+          [
+            77.4934303,
+            28.4653268
+          ],
+          [
+            77.4920133,
+            28.4639565
+          ],
+          [
+            77.4920595,
+            28.4639674
+          ],
+          [
+            77.4920234,
+            28.4639627
+          ],
+          [
+            77.4920793,
+            28.4639573
+          ],
+          [
+            77.4920782,
+            28.4639283
+          ],
+          [
+            77.4920643,
+            28.4639306
+          ],
+          [
+            77.4920538,
+            28.4639065
+          ],
+          [
+            77.4934979,
+            28.4654454
+          ],
+          [
+            77.4935281,
+            28.4654071
+          ],
+          [
+            77.4935518,
+            28.4654024
+          ],
+          [
+            77.4935553,
+            28.4653266
+          ],
+          [
+            77.4978664,
+            28.4681189
+          ],
+          [
+            77.4978779,
+            28.4681237
+          ],
+          [
+            77.4936412,
+            28.4652361
+          ],
+          [
+            77.4961853,
+            28.4633778
+          ],
+          [
+            77.4979062,
+            28.4680877
+          ],
+          [
+            77.4824027,
+            28.4604985
+          ]
+        ]
+      },
+      "properties": {
+        "name": "drone_track",
+        "points": 41
+      }
+    }
+  ]
+}
