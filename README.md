@@ -336,6 +336,27 @@ Cost scales with: `tiles × patches_per_tile` (build) and `crops × (embed + FAI
 
 ---
 
+## Real video evaluation (`eval_videos.py`)
+
+Evaluate one or more real drone videos against ground-truth coordinates, optionally rebuilding the index with a new bounding box or keeping the existing one.
+
+Interactive mode (prompts for index bbox/keep, video paths, start times, and `lat,lon`):
+```bash
+python eval_videos.py
+```
+
+Non-interactive batch mode:
+```bash
+python eval_videos.py \
+  --index data/index \
+  --video "~/Videos/Drone/test.mp4|1:35|28.463742,77.492024|test_drone" \
+  --crop-sizes 1024 1536 2048 \
+  --out results/eval_videos
+```
+Pass `--bbox min_lat,min_lon,max_lat,max_lon` (or `--center-lat/--center-lon/--radius-m`) to rebuild the index before running, or `--config videos.json` for a list of `{source, start_time, gt_lat, gt_lon, name}` entries. Outputs per-video `track.csv` / `track.geojson` plus `summary.csv`, `summary.json`, and `summary.md` with overall and RANSAC-verified `min`, `median`, `mean`, and `max` errors.
+
+---
+
 ## Realistic simulation benchmark
 
 `python -m sim run` synthesizes a smooth drone flight over an actual tile mosaic and evaluates the **exact production `locate` path** (`geoloc.cli.run_locate`) against known ground truth. It builds the index if missing, renders 1920×1080 MP4 at `video_fps=0.2` (one frame every 5 s), and writes per-preset `sim_video.mp4`, `ground_truth.csv`, `eval.csv`, `locate/track.csv`, `locate/track.geojson`, plus aggregate `report.md` / `report.json`.
