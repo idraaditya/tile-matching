@@ -246,6 +246,7 @@ For production, use an imagery source you are licensed to download and cache (e.
 | `--refine-topn` | int, `3` | How many distinct top candidates to geometrically verify (keeps the one with most inliers). |
 | `--min-inliers` | int, `15` | Minimum RANSAC inliers to accept refinement. |
 | `--max-error-m` | float, `50.0` | Estimated-error threshold for `ok` vs `low_confidence`. |
+| `--max-speed-mps` | float, `25.0` | Max drone speed (m/s) for temporal gating and EMA smoothing (`0` disables). |
 | `--max-frames` | int, `None` | Stop after N sampled frames (handy for testing). |
 
 Run `python -m geoloc build-index --help` or `python -m geoloc locate --help` for the generated help text.

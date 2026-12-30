@@ -33,3 +33,4 @@ class LocateConfig:
     refine_topn: int = 3
     min_inliers: int = 15
     max_error_m: float = 50.0
+    max_speed_mps: float = 25.0

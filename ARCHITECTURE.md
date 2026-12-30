@@ -278,6 +278,7 @@ All defaults live in `geoloc/config.py` as `IndexConfig`, `LocateConfig`, and `T
 | `refine_topn` | 3 | Number of distinct top candidates to geometrically verify; the one with most RANSAC inliers wins (§5.6). |
 | `min_inliers` | 15 | RANSAC inlier threshold. |
 | `max_error_m` | 50.0 | `ok`/`low_confidence` threshold. |
+| `max_speed_mps` | 25.0 | Max drone speed (m/s) for temporal gating & EMA smoothing (`0` disables). |
 
 Hard-coded algorithm constants: softmax temperature `0.04` (`matcher.py:76`), RANSAC reprojection threshold `5.0 px` (`refine.py:70`), refinement jump guard `500 m` (`refine.py:99`), full-frame downscale `512×512` (`matcher.py:28`), torch thread cap `4` (`embedder.py:33`).
 
@@ -340,7 +341,7 @@ Ordered by expected accuracy gain:
 1. **Stronger global embeddings:** swap backbone to DINOv2-small/ViT (self-supervised aerial features generalize better across domains) by extending `Embedder` and keeping `dim` in `config.json`.
 2. **Deep local feature matching:** replace SIFT/ORB with LightGlue/SuperPoint or LoFTR in `refine.py` for difficult low-texture scenes.
 3. **Larger cross-tile patch sizes:** now that `build_index` stitches the AOI mosaic, test larger `patch_sizes` (e.g. `384`, `512`) for high-altitude or 4K feeds.
-4. **Temporal smoothing:** add a Kalman filter / rolling median over consecutive fixes in `cli.py` to remove single-frame outliers and handle brief occlusions.
+4. **Learned / adaptive motion model:** replace the constant-speed anchor + EMA smoother in `cli.py` with a Kalman filter over velocity/heading for high-speed or aggressive maneuvers.
 5. **Multi-scale / multi-zoom index:** index at two zooms and select by estimated altitude/FOV; improves robustness when altitude varies beyond 50–100 m.
 6. **Vector index scaling:** for large AOIs, use `faiss.IndexIVFFlat` or `IndexIVFPQ` with training, or shard by geographic quadrant; monitor recall against `IndexFlatIP`.
 7. **Camera calibration:** incorporate focal length/FOV to predict ground footprint in meters from altitude, restricting `--crop-sizes` dynamically.

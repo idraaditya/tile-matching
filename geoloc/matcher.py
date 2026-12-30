@@ -133,6 +133,8 @@ def locate_frame(
     min_confidence: float = 0.20,
     refine_topn: int = 3,
     index_rotations: int = 1,
+    prior: tuple[float, float] | None = None,
+    prior_radius_m: float | None = None,
 ) -> MatchResult:
     crops = carve_query_crops(frame_bgr, crop_sizes=crop_sizes, stride_ratio=crop_stride_ratio, max_crops=max_crops)
     imgs = [c["crop"] for c in crops]
@@ -173,8 +175,17 @@ def locate_frame(
         return MatchResult(lat=0.0, lon=0.0, confidence=0.0, confidence_m=9999.0, method="none", match_patch_id=None, status="no_match", candidates=[])
 
     clusters = _cluster_candidates(candidates, radius_m=vote_radius_m)
-    best = clusters[0]
-    second = clusters[1] if len(clusters) > 1 else None
+    if prior is not None and prior_radius_m is not None and prior_radius_m > 0:
+        local = [cl for cl in clusters if haversine_m(prior[0], prior[1], cl["lat"], cl["lon"]) <= prior_radius_m]
+        if local:
+            best = local[0]
+            second = local[1] if len(local) > 1 else None
+        else:
+            best = clusters[0]
+            second = clusters[1] if len(clusters) > 1 else None
+    else:
+        best = clusters[0]
+        second = clusters[1] if len(clusters) > 1 else None
 
     # confidence from cluster evidence mass and similarity margin
     best_score = float(best["best"]["score"])
@@ -192,7 +203,7 @@ def locate_frame(
     status = "ok" if confidence >= min_confidence and confidence_m <= 100.0 else "low_confidence"
     top_candidates = []
     seen_ids = set()
-    for cl in clusters:
+    for cl in [best, *clusters]:
         c = cl["best"]
         pid = int(c["patch_id"])
         if pid in seen_ids:

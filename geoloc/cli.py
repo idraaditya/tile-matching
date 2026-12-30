@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .config import IndexConfig, LocateConfig
 from .embedder import Embedder
-from .geo import AOI
+from .geo import AOI, haversine_m
 from .indexer import build_index, load_index
 from .io_out import ResultWriter
 from .matcher import locate_frame
@@ -100,11 +100,24 @@ def run_locate(args) -> list[dict]:
     out_dir = Path(args.out)
     writer = ResultWriter(out_dir)
 
+    max_speed_mps = getattr(args, "max_speed_mps", cfg.max_speed_mps)
+    if max_speed_mps is None:
+        max_speed_mps = cfg.max_speed_mps
+    anchor: tuple[float, float, float] | None = None  # (lat, lon, timestamp_s)
+    last_pos: tuple[float, float] | None = None
+
     rows: list[dict] = []
     n = 0
     try:
         for sample in iter_video_frames(source, interval_sec=interval, max_frames=args.max_frames, start_sec=start_sec):
             n += 1
+            prior = None
+            prior_radius_m = None
+            if max_speed_mps > 0 and anchor is not None:
+                dt_anchor = max(0.0, float(sample.timestamp_s) - anchor[2])
+                prior = (anchor[0], anchor[1])
+                prior_radius_m = max(120.0, float(max_speed_mps) * dt_anchor + 80.0)
+
             res = locate_frame(
                 frame_bgr=sample.image_bgr,
                 index=index,
@@ -118,6 +131,8 @@ def run_locate(args) -> list[dict]:
                 min_confidence=args.min_confidence or cfg.min_confidence,
                 refine_topn=args.refine_topn or cfg.refine_topn,
                 index_rotations=int(index_config.get("rotation_steps", 1)),
+                prior=prior,
+                prior_radius_m=prior_radius_m,
             )
 
             method = res.method
@@ -163,6 +178,30 @@ def run_locate(args) -> list[dict]:
             # final status against requested threshold
             if status != "no_match":
                 status = "ok" if confidence_m <= args.max_error_m else "low_confidence"
+
+            # Temporal motion gating + EMA smoothing
+            if max_speed_mps > 0 and status != "no_match":
+                is_ransac = "ransac" in method
+                if is_ransac:
+                    anchor = (lat, lon, float(sample.timestamp_s))
+                    if last_pos is not None:
+                        lat = 0.85 * lat + 0.15 * last_pos[0]
+                        lon = 0.85 * lon + 0.15 * last_pos[1]
+                    last_pos = (lat, lon)
+                else:
+                    if anchor is not None and prior_radius_m is not None:
+                        jump_m = haversine_m(anchor[0], anchor[1], lat, lon)
+                        if jump_m > prior_radius_m and last_pos is not None:
+                            # Reject unverified teleport; hold last smoothed position
+                            lat, lon = last_pos
+                            confidence_m = max(confidence_m, args.max_error_m + 10.0)
+                            status = "low_confidence"
+                    if last_pos is not None:
+                        lat = 0.4 * lat + 0.6 * last_pos[0]
+                        lon = 0.4 * lon + 0.6 * last_pos[1]
+                    last_pos = (lat, lon)
+                    if anchor is None and status == "ok":
+                        anchor = (lat, lon, float(sample.timestamp_s))
 
             row = {
                 "timestamp_s": round(sample.timestamp_s, 3),
@@ -226,6 +265,7 @@ def build_parser() -> argparse.ArgumentParser:
     l.add_argument("--min-inliers", type=int, default=LocateConfig.min_inliers)
     l.add_argument("--refine-topn", type=int, default=LocateConfig.refine_topn)
     l.add_argument("--max-error-m", type=float, default=LocateConfig.max_error_m)
+    l.add_argument("--max-speed-mps", type=float, default=LocateConfig.max_speed_mps, help="Max drone speed (m/s) for temporal gating/smoothing (0 to disable)")
     l.add_argument("--max-frames", type=int, default=None)
     l.set_defaults(func=cmd_locate)
 
