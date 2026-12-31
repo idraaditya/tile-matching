@@ -14,7 +14,6 @@ dependencies = [
   "requests>=2.31",
   "tqdm>=4.66",
   "Pillow>=10.0",
-  "pyproj>=3.6",
 ]
 
 [project.optional-dependencies]

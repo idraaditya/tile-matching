@@ -18,23 +18,6 @@ def latlon_to_tile(lat: float, lon: float, zoom: int) -> tuple[int, int]:
     return max(0, min(n - 1, xtile)), max(0, min(n - 1, ytile))
 
 
-def latlon_to_pixel_in_tile(lat: float, lon: float, zoom: int, tile_size: int = 256) -> tuple[int, int, int, int]:
-    lat = clamp_lat(lat)
-    n = 2 ** zoom
-    x = (lon + 180.0) / 360.0 * n * tile_size
-    lat_rad = math.radians(lat)
-    y = (1.0 - math.asinh(math.tan(lat_rad)) / math.pi) / 2.0 * n * tile_size
-    xtile = int(x // tile_size)
-    ytile = int(y // tile_size)
-    px = int(x - xtile * tile_size)
-    py = int(y - ytile * tile_size)
-    xtile = max(0, min(n - 1, xtile))
-    ytile = max(0, min(n - 1, ytile))
-    px = max(0, min(tile_size - 1, px))
-    py = max(0, min(tile_size - 1, py))
-    return xtile, ytile, px, py
-
-
 def tile_to_latlon_bounds(x: int, y: int, zoom: int) -> tuple[float, float, float, float]:
     n = 2.0 ** zoom
     lon_min = x / n * 360.0 - 180.0

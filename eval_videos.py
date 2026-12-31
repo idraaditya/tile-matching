@@ -271,7 +271,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default="results/eval_videos", help="Output directory for summary files and tracks")
 
     p.add_argument("--interval", type=float, default=LocateConfig.interval_sec)
-    p.add_argument("--crop-sizes", type=int, nargs="+", default=None, help="Query crop side lengths (auto-scaled for >1080p if omitted)")
+    p.add_argument("--crop-sizes", type=int, nargs="+", default=None, help="Query crop side lengths (auto: closest of 720p/1080p/4k profiles; explicit value overrides)")
     p.add_argument("--crop-stride-ratio", type=float, default=LocateConfig.crop_stride_ratio)
     p.add_argument("--topk", type=int, default=LocateConfig.topk)
     p.add_argument("--max-crops", type=int, default=LocateConfig.max_crops)
@@ -367,7 +367,6 @@ def main(argv: list[str] | None = None) -> None:
                 **asdict(v),
                 **metrics,
                 "track_csv": str(run_out / "track.csv"),
-                "frames": rows,
             }
         )
 

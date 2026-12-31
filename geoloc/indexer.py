@@ -9,7 +9,6 @@ import faiss
 import numpy as np
 from tqdm import tqdm
 
-from .config import IndexConfig, TILE_SOURCES
 from .embedder import Embedder
 from .geo import AOI, pixel_in_tile_to_latlon
 from .tiles import download_aoi_tiles

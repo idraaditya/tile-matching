@@ -7,11 +7,6 @@ import cv2
 import numpy as np
 
 
-@dataclass
-class EmbedResult:
-    vectors: np.ndarray  # (N, D) float32 L2-normalized
-
-
 class Embedder:
     def __init__(self, model_name: str = "mobilenet_v3_small", device: str = "cpu", batch_size: int = 16):
         self.model_name = model_name

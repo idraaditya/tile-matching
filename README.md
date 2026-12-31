@@ -92,9 +92,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-- `--system-site-packages` reuses already-installed `torch`, `torchvision`, `opencv-python`, `numpy` if available; `faiss-cpu` and `pyproj` get installed into `.venv`.
+- `--system-site-packages` reuses already-installed `torch`, `torchvision`, `opencv-python`, `numpy` if available; `faiss-cpu` gets installed into `.venv`.
 - If torch is not installed, `pip install torch torchvision` (CPU wheels from pytorch.org) is recommended for best accuracy. Without torch, the embedder falls back to a color/gray histogram descriptor (works, but markedly less accurate).
-- Dependencies: `numpy`, `opencv-python`, `faiss-cpu`, `requests`, `tqdm`, `Pillow`, `pyproj`; optional `torch` + `torchvision`.
+- Dependencies: `numpy`, `opencv-python`, `faiss-cpu`, `requests`, `tqdm`, `Pillow`; optional `torch` + `torchvision`.
 
 ---
 
