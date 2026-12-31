@@ -19,6 +19,9 @@ class MatchResult:
     match_patch_id: int | None
     status: str
     candidates: list[dict]
+    best_score: float = 0.0
+    margin: float = 0.0
+    crops_total: int = 0
 
 
 _RESOLUTION_PROFILES = {
@@ -188,7 +191,7 @@ def locate_frame(
         candidates.extend(ranked)
 
     if not candidates:
-        return MatchResult(lat=0.0, lon=0.0, confidence=0.0, confidence_m=9999.0, method="none", match_patch_id=None, status="no_match", candidates=[])
+        return MatchResult(lat=0.0, lon=0.0, confidence=0.0, confidence_m=9999.0, method="none", match_patch_id=None, status="no_match", candidates=[], crops_total=len(crops))
 
     clusters = _cluster_candidates(candidates, radius_m=vote_radius_m)
     if prior is not None and prior_radius_m is not None and prior_radius_m > 0:
@@ -237,4 +240,7 @@ def locate_frame(
         match_patch_id=int(best["best"]["patch_id"]),
         status=status,
         candidates=top_candidates,
+        best_score=best_score,
+        margin=margin,
+        crops_total=len(crops),
     )

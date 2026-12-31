@@ -12,15 +12,18 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import logging
 import statistics
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from types import SimpleNamespace
 
-from geoloc.cli import _parse_time, run_locate
+from geoloc.cli import _parse_time, _setup_logging, run_locate
 from geoloc.config import IndexConfig, LocateConfig
 from geoloc.geo import AOI, haversine_m
 from geoloc.indexer import build_index
+
+log = logging.getLogger("eval_videos")
 
 
 @dataclass
@@ -248,8 +251,8 @@ def _write_outputs(out_dir: Path, results: list[dict], index_dir: Path, locate_p
     md_path = out_dir / "summary.md"
     md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
 
-    print("\n" + "\n".join(md_lines[4:]))
-    print(f"\nSaved: {csv_path}, {json_path}, {md_path}")
+    print("\n" + "\n".join(md_lines))
+    log.info("saved summary | csv=%s json=%s md=%s", csv_path, json_path, md_path)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -284,12 +287,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-error-m", type=float, default=LocateConfig.max_error_m)
     p.add_argument("--max-speed-mps", type=float, default=LocateConfig.max_speed_mps)
     p.add_argument("--max-frames", type=int, default=None)
+    p.add_argument("--log-level", default="INFO", choices=["DEBUG","INFO","WARNING","ERROR"])
+    p.add_argument("--log-file", default=None, help="Also write logs to this file")
+    p.add_argument("--json", dest="json_out", action="store_true", help="Also emit one JSON result line per frame to stdout")
     return p
 
 
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
+    _setup_logging(args.log_level, args.log_file)
     out_dir = Path(args.out)
+    log.info("eval start | index=%s out=%s", args.index, out_dir)
 
     videos: list[VideoSpec] = []
     if args.config:
@@ -336,7 +344,7 @@ def main(argv: list[str] | None = None) -> None:
         used_names[v.name] = cnt
         run_name = v.name if cnt == 1 else f"{v.name}_{cnt}"
         run_out = out_dir / run_name
-        print(f"\n=== Evaluating '{run_name}' ({v.source}, start={v.start_time}, gt={v.gt_lat:.6f},{v.gt_lon:.6f}) ===")
+        log.info("=== Evaluating '%s' (%s, start=%s, gt=%.6f,%.6f) ===", run_name, v.source, v.start_time, v.gt_lat, v.gt_lon)
 
         locate_args = SimpleNamespace(
             source=v.source,
@@ -358,9 +366,19 @@ def main(argv: list[str] | None = None) -> None:
             max_error_m=args.max_error_m,
             max_speed_mps=args.max_speed_mps,
             max_frames=args.max_frames,
+            log_level=args.log_level,
+            log_file=args.log_file,
+            json_out=args.json_out,
         )
         rows = run_locate(locate_args)
         metrics = _evaluate_rows(rows, v.gt_lat, v.gt_lon)
+        log.info(
+            "result '%s' | matched=%s/%s ok=%s min=%sm median=%sm mean=%sm max=%sm ransac=%s (min=%s med=%s mean=%s max=%s)",
+            run_name,
+            metrics["frames_matched"], metrics["frames_total"], metrics["ok_count"],
+            metrics["min_m"], metrics["median_m"], metrics["mean_m"], metrics["max_m"],
+            metrics["ransac_count"], metrics["ransac_min_m"], metrics["ransac_median_m"], metrics["ransac_mean_m"], metrics["ransac_max_m"],
+        )
         summary_rows.append(
             {
                 "name": run_name,

@@ -1,4 +1,5 @@
 import io
+import logging
 import time
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from PIL import Image
 from .config import TILE_SOURCES
 from .geo import AOI, aoi_to_tile_range, tile_to_latlon_bounds
 
+log = logging.getLogger(__name__)
 USER_AGENT = "drone-geoloc/0.1 (research; contact=local)"
 
 
@@ -53,6 +55,8 @@ def download_aoi_tiles(
         )
     session = requests.Session()
     records = []
+    downloaded = 0
+    cached = 0
     for x in range(xmin, xmax + 1):
         for y in range(ymin, ymax + 1):
             path = out_dir / f"z{zoom}_x{x}_y{y}.png"
@@ -60,9 +64,12 @@ def download_aoi_tiles(
             if not path.exists() or force:
                 img = fetch_tile(session, url)
                 img.save(path)
+                downloaded += 1
+                if downloaded % 50 == 0 or downloaded == total:
+                    log.info("tile download progress | %d/%d (downloaded=%d cached=%d)", downloaded + cached, total, downloaded, cached)
                 time.sleep(delay)
             else:
-                img = None
+                cached += 1
             lat_min, lon_min, lat_max, lon_max = tile_to_latlon_bounds(x, y, zoom)
             records.append(
                 {
@@ -77,4 +84,5 @@ def download_aoi_tiles(
                     "lon_max": lon_max,
                 }
             )
+    log.info("tiles done | total=%d downloaded=%d cached=%d out=%s", total, downloaded, cached, out_dir)
     return records

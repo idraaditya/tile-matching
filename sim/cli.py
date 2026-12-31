@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import argparse
 
-from geoloc.cli import cmd_build_index
+import logging
+from geoloc.cli import _setup_logging, cmd_build_index
 from geoloc.indexer import load_index
 from sim.config import PRESET_ORDER, SimConfig
 from sim.evaluate import aggregate_metrics, evaluate_preset, write_reports
@@ -10,6 +11,7 @@ from sim.mosaic import load_mosaic
 
 
 def cmd_run(args) -> None:
+    _setup_logging(getattr(args, "log_level", "INFO"), getattr(args, "log_file", None))
     cfg = SimConfig(
         center_lat=args.center_lat,
         center_lon=args.center_lon,
@@ -103,6 +105,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--alt-max", type=float, default=100.0)
     r.add_argument("--speed-min", type=float, default=5.0)
     r.add_argument("--speed-max", type=float, default=12.0)
+    r.add_argument("--log-level", default="INFO", choices=["DEBUG","INFO","WARNING","ERROR"])
+    r.add_argument("--log-file", default=None)
     r.set_defaults(func=cmd_run)
     return p
 

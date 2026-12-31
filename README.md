@@ -138,7 +138,7 @@ python -m geoloc locate \
   --out results/
 ```
 
-Each fix is printed as JSON and appended to `results/track.csv`:
+Each fix is appended to `results/track.csv`/`track.geojson` and logged on screen with status, confidence, crop/refine details, and timing. Use `--json` to also emit one JSON line per fix to stdout:
 ```json
 {"timestamp_s": 0.0, "frame_idx": 0, "lat": 28.6140773, "lon": 77.2084494, "confidence": 0.95, "confidence_m": 9.0, "status": "ok", "method": "faiss+sift_ransac", "match_patch_id": 64}
 ```
@@ -224,6 +224,8 @@ For production, use an imagery source you are licensed to download and cache (e.
 | `--max-tiles` | int, `400` | Tile count safety cap. |
 | `--rotation-steps` | int, `8` | Reference patches are embedded at N evenly spaced angles (0°…360°). `1` = north-up only (smaller/faster index, but arbitrary drone yaw degrades retrieval). |
 | `--force-download` | flag | Re-download tiles even if cached. |
+| `--log-level` | `DEBUG`/`INFO`/`WARNING`/`ERROR`, `INFO` | Screen/file log detail. |
+| `--log-file` | path, `None` | Also write logs to a file. |
 
 ### `python -m geoloc locate`
 
@@ -248,6 +250,9 @@ For production, use an imagery source you are licensed to download and cache (e.
 | `--max-error-m` | float, `50.0` | Estimated-error threshold for `ok` vs `low_confidence`. |
 | `--max-speed-mps` | float, `25.0` | Max drone speed (m/s) for temporal gating and EMA smoothing (`0` disables). |
 | `--max-frames` | int, `None` | Stop after N sampled frames (handy for testing). |
+| `--log-level` | `DEBUG`/`INFO`/`WARNING`/`ERROR`, `INFO` | Screen/file log detail. |
+| `--log-file` | path, `None` | Also write logs to a file. |
+| `--json` | flag | Also emit one JSON result line per frame to stdout (screen logs stay pretty on stderr). |
 
 Run `python -m geoloc build-index --help` or `python -m geoloc locate --help` for the generated help text.
 

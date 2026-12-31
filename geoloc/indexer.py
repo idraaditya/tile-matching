@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import logging
+import time
 from dataclasses import asdict
 from pathlib import Path
 
@@ -12,6 +14,8 @@ from tqdm import tqdm
 from .embedder import Embedder
 from .geo import AOI, pixel_in_tile_to_latlon
 from .tiles import download_aoi_tiles
+
+log = logging.getLogger(__name__)
 
 
 def _carve_patches(img: np.ndarray, patch_sizes: tuple[int, ...], stride: int) -> list[dict]:
@@ -94,7 +98,8 @@ def build_index(
     tiles_dir = out / "tiles"
     tiles_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"[index] AOI lat[{aoi.min_lat:.6f},{aoi.max_lat:.6f}] lon[{aoi.min_lon:.6f},{aoi.max_lon:.6f}] z={zoom} source={source}")
+    t0 = time.perf_counter()
+    log.info("AOI | lat[%.6f, %.6f] lon[%.6f, %.6f] zoom=%s source=%s", aoi.min_lat, aoi.max_lat, aoi.min_lon, aoi.max_lon, zoom, source)
     tile_records = download_aoi_tiles(
         aoi=aoi,
         zoom=zoom,
@@ -104,10 +109,10 @@ def build_index(
         max_tiles=max_tiles,
         force=force_download,
     )
-    print(f"[index] tiles: {len(tile_records)}")
+    log.info("tiles ready | count=%d dir=%s", len(tile_records), tiles_dir)
 
     embedder = Embedder(model_name=embed_model, batch_size=embed_batch)
-    print(f"[index] embedder: {embedder.model_name} backend={embedder._backend} dim={embedder.dim}")
+    log.info("embedder ready | model=%s backend=%s dim=%s batch=%s", embedder.model_name, embedder._backend, embedder.dim, embed_batch)
 
     if rotation_steps < 1:
         raise ValueError("rotation_steps must be >= 1")
@@ -140,7 +145,7 @@ def build_index(
     for rec in tile_records:
         img = cv2.imread(rec["path"], cv2.IMREAD_COLOR)
         if img is None:
-            print(f"[warn] cannot read {rec['path']}")
+            log.warning("cannot read tile image: %s", rec["path"])
             continue
         if tile_size is None:
             tile_size = img.shape[1]
@@ -164,6 +169,7 @@ def build_index(
         valid_tiles[gy, gx] = True
 
     patches = _carve_patches(mosaic, patch_sizes=patch_sizes, stride=patch_stride)
+    log.info("mosaic built | size=%dx%d tiles=%d/%d patch_candidates=%d rotations=%d", mosaic.shape[1], mosaic.shape[0], len(tile_imgs), grid_w*grid_h, len(patches), rotation_steps)
     for p in tqdm(patches, desc="indexing patches"):
         mx, my, pw, ph = p["px"], p["py"], p["pw"], p["ph"]
         gx0, gy0 = mx // tile_size, my // tile_size
@@ -244,8 +250,10 @@ def build_index(
     with open(config_path, "w", encoding="utf-8") as f:
         json.dump(config, f, indent=2)
 
-    print(f"[index] saved: {faiss_path}")
-    print(f"[index] patches: {len(metadata)} dim={mat.shape[1]}")
+    dt = time.perf_counter() - t0
+    size_mb = faiss_path.stat().st_size / (1024 * 1024) if faiss_path.exists() else 0.0
+    log.info("index saved | patches=%d vectors=%d dim=%d size=%.1fMB time=%.1fs", len(metadata), int(mat.shape[0]), int(mat.shape[1]), size_mb, dt)
+    log.info("artifacts | index=%s meta=%s config=%s", faiss_path, meta_path, config_path)
     return config
 
 
