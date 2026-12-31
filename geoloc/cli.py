@@ -252,7 +252,7 @@ def build_parser() -> argparse.ArgumentParser:
     l.add_argument("--interval", type=float, default=LocateConfig.interval_sec, help="Seconds between sampled frames")
     l.add_argument("--start-time", default=None, help="Start processing at this video time: seconds ('90', '90.5') or clock ('1:30', '1:02:03'). MP4 only (ignored with a warning for live).")
     l.add_argument("--out", default="results")
-    l.add_argument("--crop-sizes", type=int, nargs="+", default=None, help="Query crop side lengths (auto-scaled from 256..768 for >1080p if omitted)")
+    l.add_argument("--crop-sizes", type=int, nargs="+", default=None, help="Query crop side lengths (auto: closest of 720p/1080p/4k profiles; explicit value overrides)")
     l.add_argument("--crop-stride-ratio", type=float, default=LocateConfig.crop_stride_ratio)
     l.add_argument("--topk", type=int, default=LocateConfig.topk)
     l.add_argument("--max-crops", type=int, default=LocateConfig.max_crops)

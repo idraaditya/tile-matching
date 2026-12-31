@@ -22,7 +22,7 @@ class IndexConfig:
 class LocateConfig:
     interval_sec: float = 5.0
     start_sec: float = 0.0
-    crop_sizes: tuple = (256, 384, 512, 768)
+    crop_sizes: tuple = (256, 384, 512, 768)  # 1080p baseline; auto-select picks 720p/1080p/4k by frame size
     crop_stride_ratio: float = 0.5
     topk: int = 5
     max_crops: int = 48

@@ -21,11 +21,24 @@ class MatchResult:
     candidates: list[dict]
 
 
+_RESOLUTION_PROFILES = {
+    720: (192, 256, 384, 512),
+    1080: (256, 384, 512, 768),
+    2160: (512, 768, 1024, 1536),
+}
+
+
+def crop_sizes_for_frame(h: int, w: int) -> tuple[int, ...]:
+    ref = min(h, w)
+    # shortcut: nearest standard profile by frame short side; non-standard inputs snap to 720p/1080p/4k.
+    nearest = min(_RESOLUTION_PROFILES, key=lambda p: (abs(ref - p), -p))
+    return _RESOLUTION_PROFILES[nearest]
+
+
 def carve_query_crops(frame_bgr: np.ndarray, crop_sizes: tuple[int, ...] | None = None, stride_ratio: float = 0.5, max_crops: int = 48) -> list[dict]:
     h, w = frame_bgr.shape[:2]
     if crop_sizes is None:
-        scale = max(1.0, min(h, w) / 1080.0)
-        crop_sizes = tuple(int(round(cs * scale)) for cs in (256, 384, 512, 768))
+        crop_sizes = crop_sizes_for_frame(h, w)
     crops = []
     # always include a downscaled full frame (the index is rotation-augmented,
     # so query-side rotation crops are not needed)

@@ -235,7 +235,7 @@ For production, use an imagery source you are licensed to download and cache (e.
 | `--interval` | float, `5.0` | Seconds between sampled frames. |
 | `--start-time` | str, `None` | Begin processing at this video time: seconds (`90`, `90.5`) or clock format (`1:30`, `1:02:03`). MP4 sources only; ignored with a warning for live. |
 | `--out` | path, `results` | Directory for `track.csv` and `track.geojson`. |
-| `--crop-sizes` | int..., `256 384 512 768` | Query crop side lengths (tuned for 1080p; use e.g. `1024 1536 2048` for 4K video). |
+| `--crop-sizes` | int..., auto | Query crop side lengths. Omitted: auto-picks closest profile (720p: `192 256 384 512`, 1080p: `256 384 512 768`, 4k: `512 768 1024 1536`) by frame short side. Explicit value overrides. |
 | `--crop-stride-ratio` | float, `0.5` | Stride as a fraction of crop size. |
 | `--topk` | int, `5` | FAISS neighbors per crop. |
 | `--max-crops` | int, `48` | Maximum crops per frame. |
